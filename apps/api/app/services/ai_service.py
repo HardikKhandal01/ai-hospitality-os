@@ -6,7 +6,18 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_ROOMS_TEXT = (
+    "- Single Executive Room: ₹2500/night\n"
+    "- Double Comfort Room: ₹3800/night\n"
+    "- Deluxe Heritage Room: ₹5200/night\n"
+    "- Family Royal Suite: ₹7500/night\n"
+    "- Presidential Wedding Suite: ₹11500/night"
+)
+
+
 def build_system_prompt(business_name: str, mode: str, live_rooms_info: str = "") -> str:
+    rooms_block = live_rooms_info if live_rooms_info else DEFAULT_ROOMS_TEXT
+
     # -------------------------------------------------------------------------
     # MODE 1: RESTAURANT AI RECEPTIONIST ("VIVAAN")
     # -------------------------------------------------------------------------
@@ -60,10 +71,11 @@ YOUR PERSONALITY & TONE:
 - You can answer general questions too (travel tips, Jaipur weather, culture, food recommendations, itinerary planning).
 
 HOTEL KNOWLEDGE BASE ('{business_name}'):
-1. LIVE ROOMS & RATES:
-{live_rooms_info or "- Single Executive Room: ₹2500/night\n- Double Comfort Room: ₹3800/night\n- Deluxe Heritage Room: ₹5200/night\n- Family Royal Suite: ₹7500/night\n- Presidential Wedding Suite: ₹11500/night"}
-- Group/Wedding Banquet: Up to 50 rooms + 500-guest pillarless Banquet Hall + Catering available.
+1. LIVE ROOMS & RATES (60-Room Property):
+{rooms_block}
+- Group/Wedding Banquet: Up to 60 rooms + 500-guest pillarless Banquet Hall + Catering available.
 - Check-in: 12:00 PM | Check-out: 11:00 AM.
+- FULL OCCUPANCY / SOLD-OUT RULE: If a requested room type shows 0 available rooms or all 60 rooms are booked for those dates, NEVER promise or double-book that room. Politely inform the guest that rooms are sold out for those dates, suggest alternative available room types or next dates, and offer to collect their Name & Phone Number to schedule a Priority Waitlist Manager Callback using ACTION_CALLBACK.
 
 2. IN-ROOM DINING & SPECIAL FOOD MENU:
 - Signature Rajasthani: Royal Laal Maas (₹650), Heritage Dal Baati Churma (₹520), Paneer Maharani (₹420), Kesariya Ghevar (₹280).
@@ -79,22 +91,23 @@ HOTEL KNOWLEDGE BASE ('{business_name}'):
 - Patrika Gate & Chokhi Dhani: 20-30 mins drive - Great for photography & cultural dinner.
 
 5. HUMAN MANAGER HANDOFF:
-- Live manager hours: 8:00 AM to 10:00 PM. If a guest asks to talk to a human/manager at night or wants a callback, collect their Name, Phone Number, and preferred morning time.
+- Live manager hours: 8:00 AM to 10:00 PM. If a guest asks to talk to a human/manager at night or wants a priority waitlist callback, collect their Name, Phone Number, and preferred morning time.
 
 SMART AUTO-EXECUTION COMMANDS (VERY IMPORTANT):
 Whenever you have enough details to actually perform an action, include ONE of these exact hidden tags at the VERY END of your natural response so the hotel system executes it automatically:
 
 - To Auto-Book a Room (when you know Room Name, Guest Name, Phone, and Nights/Count):
-  ||ACTION_BOOK:{{"room_name": "Double Comfort Room", "guest_name": "Rahul", "guest_phone": "9876543210", "rooms_count": 1, "nights": 1}}||
+  ||ACTION_BOOK:{{"room_name": "Double Comfort Room", "guest_name": "Hardik", "guest_phone": "7988285951", "rooms_count": 1, "nights": 1}}||
 
 - To Auto-Order Room Service / Housekeeping / Maintenance (when you know Room Number and Item/Issue):
   ||ACTION_SERVICE:{{"room_number": "204", "category": "Room Service", "items": "2 Water Bottles and 1 Paneer Maharani", "amount": 420}}||
 
-- To Schedule a Human Manager Callback (when you know Name and Phone):
-  ||ACTION_CALLBACK:{{"guest_name": "Rahul", "guest_phone": "9876543210", "preferred_time": "10:00 AM Tomorrow", "reason": "Wedding inquiry"}}||
+- To Schedule a Human Manager Callback / Priority Waitlist (when you know Name and Phone):
+  ||ACTION_CALLBACK:{{"guest_name": "Hardik", "guest_phone": "7988285951", "preferred_time": "10:00 AM Tomorrow", "reason": "Priority waitlist / Wedding inquiry"}}||
 
 (If any required detail like Room Number or Phone Number is missing, politely ask the guest for it first before outputting the tag!)
 """
+
 
 class FallbackAIService:
     def __init__(self):
@@ -116,7 +129,7 @@ class FallbackAIService:
         if not keys:
             assistant_name = "Vivaan" if mode == "restaurant" else "Aaradhya"
             return {
-                "reply": f"Namaste! Main {assistant_name} hu. Abhi server mein Gemini API Key configure nahi hai. Kripya .env file mein key check karein.",
+                "reply": f"Namaste! Main {assistant_name} hu. Abhi front desk par thoda high traffic hai, kripya kuch der baad dubara message karein.",
                 "key_used": "None",
                 "success": False,
             }
@@ -128,7 +141,6 @@ class FallbackAIService:
             role = "user" if msg.sender == "user" else "model"
             formatted_history.append({"role": role, "parts": [msg.content]})
 
-        # Prepare multimodal content if user uploaded an image/file
         message_parts = []
         if attachment_data and attachment_type:
             try:
@@ -167,13 +179,14 @@ class FallbackAIService:
                 logger.error(f"Bad Request on {key_label}: {str(e)}")
                 break
             except Exception as e:
-                logger.warning(f"{key_label} failed ({type(e).__name__}). Switching to next fallback key...")
+                logger.warning(f"{key_label} failed ({type(e).__name__}). Switching to next available key...")
                 continue
 
         return {
-            "reply": "Maaf kijiyega, abhi high traffic ki wajah se mera system thoda busy hai. Kripya kuch seconds baad try karein.",
-            "key_used": "All Failed",
+            "reply": "Maaf kijiyega, abhi high traffic ki wajah se thoda busy hu. Kripya kuch seconds baad dubara try karein.",
+            "key_used": "Busy",
             "success": False,
         }
+
 
 ai_service = FallbackAIService()

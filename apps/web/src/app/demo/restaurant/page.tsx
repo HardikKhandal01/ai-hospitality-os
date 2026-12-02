@@ -115,7 +115,7 @@ export default function RestaurantDemoPage() {
       if (billData && Array.isArray(billData.orders)) setTableBill(billData);
       if (Array.isArray(kdsData)) setKitchenOrders(kdsData);
     } catch (err) {
-      setErrorMsg("Backend API se connect nahi ho paya.");
+      setErrorMsg("Unable to load the menu right now. Please refresh in a moment.");
     } finally { setLoading(false); }
   };
 
@@ -193,7 +193,7 @@ export default function RestaurantDemoPage() {
         if (sentViaVoice) { speakReplyAloud(data.reply); } else if (typeof window !== "undefined" && "speechSynthesis" in window) { window.speechSynthesis.cancel(); }
       }
     } catch (err) {
-      setMessages((prev) => [ ...prev, { id: `err-${Date.now()}`, sender: "ai", content: "Backend server se sampark nahi ho pa raha hai." } ]);
+      setMessages((prev) => [ ...prev, { id: `err-${Date.now()}`, sender: "ai", content: "Maaf kijiyega, abhi dining desk se sampark nahi ho pa raha hai. Kripya kuch seconds baad try karein." } ]);
     } finally { setAiTyping(false); }
   };
 
@@ -223,7 +223,7 @@ export default function RestaurantDemoPage() {
   const totalPhotos = RESTAURANT_GALLERY.length;
 
   return (
-    <div className="min-h-screen bg-fixed bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-4 pt-8 pb-36">
+    <div className="min-h-screen bg-fixed bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-4 pt-8 pb-36 overflow-x-hidden">
       <div className="max-w-6xl mx-auto">
         
         {/* Top Header */}
@@ -233,10 +233,10 @@ export default function RestaurantDemoPage() {
               <ArrowLeft size={16} className="mr-1" /> Back to Hospitality OS
             </Link>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-              Royal Haven <span className="text-champagne">Dining & KDS</span>
+              Royal Haven <span className="text-champagne">Fine Dining</span>
             </h1>
             <p className="text-ivory/80 text-sm md:text-base mt-1">
-              Smart QR Table Ordering • Half/Full Plate Engine • Running Table Bill • Live Kitchen Display
+              Smart QR Table Ordering • Half & Full Plate Menu • Running Table Bill • Live Kitchen Orders
             </p>
           </div>
 
@@ -246,7 +246,7 @@ export default function RestaurantDemoPage() {
                 <QrCode size={18} /> QR Table Menu & Bill
               </button>
               <button onClick={() => setActiveTab("kitchen")} className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition ${ activeTab === "kitchen" ? "bg-champagne text-navy shadow-md" : "text-white hover:text-champagne" }`}>
-                <ChefHat size={18} /> Live Kitchen Display ({kitchenOrders.length})
+                <ChefHat size={18} /> Live Kitchen Orders ({kitchenOrders.length})
               </button>
             </div>
 
@@ -484,7 +484,7 @@ export default function RestaurantDemoPage() {
         ) : (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <div><h2 className="text-2xl font-extrabold text-white flex items-center gap-2"><ChefHat className="text-champagne" size={26} /> Live Kitchen Display System (KDS)</h2><p className="text-xs text-ivory/75">Real-time table orders from QR scans & AI Dining Concierge</p></div>
+              <div><h2 className="text-2xl font-extrabold text-white flex items-center gap-2"><ChefHat className="text-champagne" size={26} /> Live Kitchen Orders Board</h2><p className="text-xs text-ivory/75">Real-time table orders from QR scans & AI Dining Concierge</p></div>
               <button onClick={() => fetchMenuAndBill(tableNumber)} className="px-4 py-2 rounded-xl bg-white/15 hover:bg-champagne text-white hover:text-navy text-xs font-bold transition cursor-pointer">Refresh Kitchen Board</button>
             </div>
             {kitchenOrders.length === 0 ? ( <div className="bg-white/95 rounded-3xl p-12 text-center text-charcoal">No active kitchen orders right now. Place an order from the QR Table Menu!</div> ) : (
@@ -569,7 +569,7 @@ export default function RestaurantDemoPage() {
           totalBillAmount={tableBill.due_amount}
           defaultPolicy="pay_now"
           onPaymentSuccess={() => {
-            setOrderSuccessMsg(`Table #${tableNumber} Running Bill Paid & Cryptographically Verified!`);
+            setOrderSuccessMsg(`Table #${tableNumber} Bill Paid & Confirmed!`);
             fetchMenuAndBill(tableNumber);
           }}
         />

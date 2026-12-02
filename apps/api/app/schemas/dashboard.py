@@ -2,9 +2,11 @@ from pydantic import BaseModel, EmailStr, Field
 from datetime import date
 from typing import Optional, List, Any
 
+
 class DashboardLoginRequest(BaseModel):
     email: EmailStr
     password: str
+
 
 class DashboardLoginResponse(BaseModel):
     access_token: str
@@ -14,12 +16,14 @@ class DashboardLoginResponse(BaseModel):
     role: str
     business_name: str
 
+
 class ExpenseCreate(BaseModel):
     category: str
-    title: str
+    title: str = Field(..., min_length=2, max_length=160)
     amount: float = Field(..., gt=0)
     expense_date: Optional[date] = None
     notes: Optional[str] = None
+
 
 class ExpenseResponse(BaseModel):
     id: str
@@ -29,11 +33,29 @@ class ExpenseResponse(BaseModel):
     expense_date: str
     notes: Optional[str]
 
+
+class InvestmentUpdateRequest(BaseModel):
+    estimated_investment: float = Field(..., ge=0)
+    investment_label: Optional[str] = "Monthly Operating Investment"
+
+
+class InvestmentResponse(BaseModel):
+    estimated_investment: float
+    investment_label: str
+
+
+class ExpenseCategorySummary(BaseModel):
+    category: str
+    total: float
+    percentage: float
+
+
 class FeedbackCreate(BaseModel):
     module: str = "hotel"
     guest_name: str
     rating: int = Field(default=5, ge=1, le=5)
     comment: str
+
 
 class FeedbackResponse(BaseModel):
     id: str
@@ -43,18 +65,6 @@ class FeedbackResponse(BaseModel):
     comment: str
     created_at: str
 
-class StaffMemberCreate(BaseModel):
-    full_name: str
-    email: EmailStr
-    password: str
-    role: str # owner, manager, receptionist, kitchen, housekeeping
-
-class StaffMemberResponse(BaseModel):
-    id: str
-    full_name: str
-    email: str
-    role: str
-    is_active: bool
 
 class DashboardOverviewResponse(BaseModel):
     hotel_revenue: float
@@ -63,7 +73,13 @@ class DashboardOverviewResponse(BaseModel):
     total_revenue: float
     total_expenses: float
     estimated_net_profit: float
-    
+    estimated_investment: float
+    investment_label: str
+    profit_margin_pct: float
+    investment_recovery_pct: float
+    net_vs_investment: float
+    commission_saved: float
+
     total_rooms_inventory: int
     occupied_rooms: int
     occupancy_rate: float
@@ -73,16 +89,14 @@ class DashboardOverviewResponse(BaseModel):
     pending_kitchen_orders: int
     pending_room_service: int
     scheduled_callbacks: int
-    
+
     total_ai_requests: int
-    failed_ai_requests: int
-    configured_ai_keys: int
     average_rating: float
     total_reviews: int
-    
+
+    expense_breakdown: List[ExpenseCategorySummary]
     expenses: List[ExpenseResponse]
     feedbacks: List[FeedbackResponse]
-    staff_members: List[StaffMemberResponse]
     recent_bookings: List[Any]
     recent_orders: List[Any]
     recent_room_service: List[Any]

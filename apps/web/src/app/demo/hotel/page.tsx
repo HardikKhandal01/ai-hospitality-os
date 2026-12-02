@@ -115,7 +115,7 @@ const HOTEL_GALLERY = [
     title: "Grand Royal Wedding Banquet Hall",
     image: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1000&q=80",
     description:
-      "Pillarless luxury banquet space accommodating up to 500 guests with custom stage decor and 50-room wedding blocks.",
+      "Pillarless luxury banquet space accommodating up to 500 guests with custom stage decor and 60-room wedding blocks.",
   },
 ];
 
@@ -284,7 +284,7 @@ export default function HotelDemoPage() {
       }
     } catch (err) {
       setErrorMsg(
-        "Backend API se connect nahi ho paya. Make sure FastAPI port 8000 par chal raha hai."
+        "Unable to load live room availability right now. Please refresh in a moment."
       );
     } finally {
       setLoading(false);
@@ -385,7 +385,7 @@ export default function HotelDemoPage() {
         {
           id: `err-${Date.now()}`,
           sender: "ai",
-          content: "Backend server se sampark nahi ho pa raha hai. Ensure karein ki FastAPI chal raha ho.",
+          content: "Maaf kijiyega, abhi reception desk se sampark nahi ho pa raha hai. Kripya kuch seconds baad dubara try karein.",
         },
       ]);
     } finally {
@@ -512,7 +512,7 @@ export default function HotelDemoPage() {
   const totalPhotos = HOTEL_GALLERY.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-4 pt-8 pb-36">
+    <div className="min-h-screen bg-fixed bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-4 pt-8 pb-36 overflow-x-hidden">
       <div className="max-w-6xl mx-auto">
         
         {/* Top Header */}
@@ -528,7 +528,7 @@ export default function HotelDemoPage() {
               Royal Haven <span className="text-champagne">Jaipur</span>
             </h1>
             <p className="text-ivory/80 text-sm md:text-base mt-1">
-              Real-Time Inventory • Concurrency Protected • Wedding & Banquet Ready (Up to 50 Rooms)
+              Live Room Availability • Instant Confirmation • Wedding & Banquet Ready (Up to 60 Rooms)
             </p>
           </div>
 
@@ -553,7 +553,7 @@ export default function HotelDemoPage() {
                     : "text-white hover:text-champagne"
                 }`}
               >
-                <PartyPopper size={18} /> Wedding / Banquet (50 Rooms)
+                <PartyPopper size={18} /> Wedding / Banquet (60 Rooms)
               </button>
             </div>
 
@@ -752,13 +752,13 @@ export default function HotelDemoPage() {
         </div>
 
         {/* =====================================================================
-            SECTION 3: ROOMS LIST (WITH PHOTOS) & BOOKING ENGINE
+            SECTION 3: ROOMS LIST & RESERVATION
            ===================================================================== */}
         {activeTab === "rooms" ? (
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-5">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Building2 className="text-champagne" size={22} /> Live Room Inventory & Availability
+                <Building2 className="text-champagne" size={22} /> Available Rooms & Suites
               </h2>
               {loading ? (
                 <div className="bg-white/90 rounded-3xl p-8 text-center text-charcoal">
@@ -908,7 +908,7 @@ export default function HotelDemoPage() {
                   </label>
                   <input
                     type="tel"
-                    placeholder="9876543210"
+                    placeholder="7988285951"
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
                     className="w-full mt-1 px-3.5 py-2.5 border rounded-xl text-sm"
@@ -984,7 +984,7 @@ export default function HotelDemoPage() {
                   Group & Wedding Banquet Booking
                 </h2>
                 <p className="text-xs text-charcoal/60">
-                  Reserve up to 50 Rooms + Grand Banquet Hall + Custom Catering
+                  Reserve up to 60 Rooms + Grand Banquet Hall + Custom Catering
                 </p>
               </div>
             </div>
@@ -1010,7 +1010,7 @@ export default function HotelDemoPage() {
                   </label>
                   <input
                     type="tel"
-                    placeholder="9876543210"
+                    placeholder="7988285951"
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
                     className="w-full mt-1 px-3.5 py-2.5 border rounded-xl text-sm"
@@ -1034,12 +1034,12 @@ export default function HotelDemoPage() {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-charcoal/70 uppercase">
-                    Rooms Needed (Max 50)
+                    Rooms Needed (Max 60)
                   </label>
                   <input
                     type="number"
                     min={5}
-                    max={50}
+                    max={60}
                     value={roomsRequired}
                     onChange={(e) => setRoomsRequired(Number(e.target.value))}
                     className="w-full mt-1 px-3.5 py-2.5 border rounded-xl text-sm"
@@ -1329,7 +1329,7 @@ export default function HotelDemoPage() {
         )}
 
         {/* =====================================================================
-            PHASE 9: SECURE HMAC-VERIFIED HOTEL CHECKOUT MODAL
+            SECURE HOTEL CHECKOUT MODAL
            ===================================================================== */}
         {bookingResult && (
           <SecurePaymentModal

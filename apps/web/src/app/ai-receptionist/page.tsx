@@ -12,9 +12,10 @@ import {
   Building2,
   Utensils,
   CheckCircle2,
-  Lock,
   ArrowLeft,
-  Server,
+  Clock,
+  PhoneCall,
+  Calendar,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -26,51 +27,104 @@ interface ChatMsg {
   attachmentPreview?: string;
   attachmentType?: string;
   spoken?: boolean;
-  keySlot?: string;
 }
 
 const HOTEL_QUICK_PLUGINS = [
-  { label: "🛏️ Book 1 Double Room Today", prompt: "Mujhe aaj ke liye 1 Double Comfort Room book karna hai. Kya available hai?" },
-  { label: "🧹 Room 204 Water & Towels", prompt: "Room 204 mein 2 mineral water bottles aur fresh towels bhej dijiye." },
-  { label: "🎉 35-Room Wedding Inquiry", prompt: "Mujhe shaadi ke liye 35 rooms aur Banquet Hall chahiye. Package details bataiye." },
-  { label: "📍 Nearby Jaipur Attractions", prompt: "Royal Haven Jaipur ke aas-paas ghumne ke liye best tourist places kaunsi hain?" },
-  { label: "📞 Morning Manager Callback", prompt: "Mujhe kal subah 10 AM ke liye hotel manager ke sath call schedule karni hai." },
+  {
+    label: "🛏️ Book 1 Double Room Today",
+    prompt: "Mujhe aaj ke liye 1 Double Comfort Room book karna hai. Kya available hai?",
+  },
+  {
+    label: "🧹 Room 204 Water & Towels",
+    prompt: "Room 204 mein 2 mineral water bottles aur fresh towels bhej dijiye.",
+  },
+  {
+    label: "🎉 45-Room Wedding Inquiry",
+    prompt: "Mujhe shaadi ke liye 45 rooms aur Banquet Hall chahiye. Package details bataiye.",
+  },
+  {
+    label: "📍 Nearby Jaipur Attractions",
+    prompt: "Royal Haven Jaipur ke aas-paas ghumne ke liye best tourist places kaunsi hain?",
+  },
+  {
+    label: "📞 Morning Manager Callback",
+    prompt: "Mujhe kal subah 10 AM ke liye hotel manager ke sath call schedule karni hai.",
+  },
 ];
 
 const RESTAURANT_QUICK_PLUGINS = [
-  { label: "🍽️ Half / Full Menu & Prices", prompt: "Restaurant mein Half aur Full plate wale best dishes kaunse hain? Prices ke sath batao." },
-  { label: "🥜 Peanut Allergy Safe Dishes", prompt: "Mujhe peanuts aur nuts se allergy hai. Main safely kya-kya खा sakta hu?" },
-  { label: "⚡ Auto-Order for Table #12", prompt: "Table 12 ke liye Rahul ke naam se 1 Full Royal Paneer Tikka Angara aur 2 Garlic Butter Naan order kar do." },
-  { label: "🌶️ Signature Laal Maas Info", prompt: "Rajasthani Laal Maas ki Half aur Full plate price aur ingredients batao." },
+  {
+    label: "🍽️ Half / Full Menu & Prices",
+    prompt: "Restaurant mein Half aur Full plate wale best dishes kaunse hain? Prices ke sath batao.",
+  },
+  {
+    label: "🥜 Peanut Allergy Safe Dishes",
+    prompt: "Mujhe peanuts aur nuts se allergy hai. Main safely kya-kya order kar sakta hu?",
+  },
+  {
+    label: "⚡ Order for Table #12",
+    prompt: "Table 12 ke liye Hardik ke naam se 1 Full Royal Paneer Tikka Angara aur 2 Garlic Butter Naan order kar do.",
+  },
+  {
+    label: "🌶️ Signature Laal Maas Info",
+    prompt: "Rajasthani Laal Maas ki Half aur Full plate price aur ingredients batao.",
+  },
 ];
 
-export default function UnifiedAIReceptionistAndSecurityPage() {
-  const [activeMainTab, setActiveMainTab] = useState<"concierge" | "security" | "handover">("concierge");
+const HOSPITALITY_HIGHLIGHTS = [
+  {
+    icon: Clock,
+    title: "Handles 100+ Guests Simultaneously",
+    desc: "Unlike a single reception phone line that goes busy during rush hours, AI Receptionist answers every guest inquiry simultaneously with zero waiting time, day or night.",
+  },
+  {
+    icon: Building2,
+    title: "Smart 60-Room Full-House Protection",
+    desc: "Checks live room availability before confirming any booking. If all 60 rooms are sold out, it prevents double bookings, suggests the next available dates, and saves the guest on a Priority Manager Waitlist.",
+  },
+  {
+    icon: PhoneCall,
+    title: "Voice, Chat & Photo Support",
+    desc: "Guests can type in English, Hindi, or Hinglish, speak using the microphone for instant spoken replies, or share photos for quick room maintenance assistance.",
+  },
+  {
+    icon: Calendar,
+    title: "Instant WhatsApp & Calendar Sync",
+    desc: "Every confirmed room booking, wedding block, and morning callback automatically generates WhatsApp alerts for the guest and hotel owner along with a 1-click Google Calendar entry.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Private & Protected Guest Data",
+    desc: "Your hotel's revenue, profit reports, and guest details stay strictly private inside the password-protected Owner & Manager Portal.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Direct Zero-Commission Bookings",
+    desc: "Convert late-night inquiries and wedding bookings directly on your own website so you keep 100% of your room revenue instead of paying 20–25% commission.",
+  },
+];
+
+export default function AIReceptionistPage() {
+  const [activeMainTab, setActiveMainTab] = useState<"concierge" | "highlights">("concierge");
   const [aiMode, setAiMode] = useState<"hotel" | "restaurant">("hotel");
 
-  // Chat States
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       id: "init-1",
       sender: "ai",
       content:
-        "Namaste! 🙏 Main **Aaradhya** hu (Royal Haven Hotel AI Receptionist).\n\nUpar diye gaye switcher se aap mujhe (**Hotel Mode**) ya **Vivaan** (**Restaurant Mode**) ko select kar sakte hain. Main 4-Key Fallback Resiliency, Auto-Booking, Voice Response, aur Photo/Video Vision ke sath live hu!",
-      keySlot: "Key #1",
+        "Namaste! 🙏 Main **Aaradhya** hu, Royal Haven Hotel ki 24/7 AI Receptionist.\n\nUpar diye gaye switcher se aap **Hotel Desk (Aaradhya)** ya **Dining Desk (Vivaan)** select kar sakte hain. Room booking, wedding banquet, room service, ya voice/photo madad ke liye puchiye!",
     },
   ]);
   const [chatInput, setChatInput] = useState("");
   const [aiTyping, setAiTyping] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [lastKeyUsed, setLastKeyUsed] = useState("Key #1");
   const [attachment, setAttachment] = useState<{
     name: string;
     type: string;
     data: string;
   } | null>(null);
-
-  // 20-Point Security Audit State
-  const [auditData, setAuditData] = useState<any>(null);
 
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -79,13 +133,6 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, aiTyping]);
-
-  useEffect(() => {
-    fetch("https://ai-hospitality-os.onrender.com/api/security/audit")
-      .then((res) => res.json())
-      .then((data) => setAuditData(data))
-      .catch(() => {});
-  }, []);
 
   const switchPersona = (newMode: "hotel" | "restaurant") => {
     setAiMode(newMode);
@@ -96,8 +143,7 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
           id: `switch-${Date.now()}`,
           sender: "ai",
           content:
-            "Namaste! 🙏 Main **Aaradhya** hu, Royal Haven Hotel ki 24/7 AI Receptionist. Room Booking, Wedding Banquet (50 Rooms), Room Service, ya Jaipur Guide ke liye puchiye!",
-          keySlot: lastKeyUsed,
+            "Namaste! 🙏 Main **Aaradhya** hu, Royal Haven Hotel ki 24/7 AI Receptionist. Room Booking, Wedding Banquet (up to 60 Rooms), Room Service, ya Jaipur Guide ke liye puchiye!",
         },
       ]);
     } else {
@@ -106,8 +152,7 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
           id: `switch-${Date.now()}`,
           sender: "ai",
           content:
-            "Khamma Ghani! 🙏 Main **Vivaan** hu, Royal Haven Restaurant ka AI Dining Concierge. Table QR Ordering, Half/Full Plate Menu, aur Allergen Safety ke liye puchiye!",
-          keySlot: lastKeyUsed,
+            "Khamma Ghani! 🙏 Main **Vivaan** hu, Royal Haven Restaurant ka AI Dining Concierge. Table Ordering, Half/Full Plate Menu, aur Allergy-Safe dishes ke liye puchiye!",
         },
       ]);
     }
@@ -163,8 +208,6 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
       const data = await res.json();
       if (res.ok) {
         if (data.conversation_id) setConversationId(data.conversation_id);
-        if (data.active_key_slot) setLastKeyUsed(data.active_key_slot);
-
         setMessages((prev) => [
           ...prev,
           {
@@ -172,7 +215,6 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
             sender: "ai",
             content: data.reply,
             spoken: sentViaVoice,
-            keySlot: data.active_key_slot,
           },
         ]);
 
@@ -188,7 +230,7 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
         {
           id: `err-${Date.now()}`,
           sender: "ai",
-          content: "Backend API se connect nahi ho paya. Make sure FastAPI port 8000 par chal raha ho.",
+          content: "Maaf kijiyega, abhi reception service se connect nahi ho paya. Kripya kuch seconds baad dubara try karein.",
         },
       ]);
     } finally {
@@ -202,7 +244,7 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Voice Recognition ke liye Chrome ya Edge browser use karein.");
+      alert("Voice input ke liye Chrome ya Edge browser use karein.");
       return;
     }
 
@@ -244,11 +286,10 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
   const activePlugins = aiMode === "hotel" ? HOTEL_QUICK_PLUGINS : RESTAURANT_QUICK_PLUGINS;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-4 pt-8 pb-36">
-      <div className="max-w-6xl mx-auto">
-        
+    <div className="min-h-screen bg-fixed bg-gradient-to-br from-navy via-royal/80 to-navy text-charcoal px-3 sm:px-4 pt-6 sm:pt-8 pb-36 overflow-x-hidden">
+      <div className="max-w-6xl mx-auto w-full">
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <Link
               href="/"
@@ -257,14 +298,14 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
               <ArrowLeft size={16} className="mr-1" /> Back to Hospitality OS
             </Link>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-              AI Concierge & <span className="text-champagne">Security Hub</span>
+              24/7 AI <span className="text-champagne">Concierge Desk</span>
             </h1>
-            <p className="text-ivory/80 text-sm mt-1">
-              4-Key Gemini Fallback • Voice & Vision AI • 20-Point Security Audit • Free vs Client-Paid Architecture
+            <p className="text-ivory/80 text-xs sm:text-sm mt-1">
+              Instant Room Bookings • Voice & Photo Support • Zero Missed Guest Inquiries
             </p>
           </div>
 
-          {/* Main Section Switcher */}
+          {/* Clean Section Switcher */}
           <div className="bg-white/10 p-1.5 rounded-2xl inline-flex border border-white/15 self-start">
             <button
               onClick={() => setActiveMainTab("concierge")}
@@ -274,64 +315,50 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
                   : "text-white hover:text-champagne"
               }`}
             >
-              ✦ Live AI Receptionist
+              Live AI Receptionist
             </button>
             <button
-              onClick={() => setActiveMainTab("security")}
+              onClick={() => setActiveMainTab("highlights")}
               className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                activeMainTab === "security"
+                activeMainTab === "highlights"
                   ? "bg-champagne text-navy shadow-md"
                   : "text-white hover:text-champagne"
               }`}
             >
-              🛡️ 20-Point Security Audit
-            </button>
-            <button
-              onClick={() => setActiveMainTab("handover")}
-              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-                activeMainTab === "handover"
-                  ? "bg-champagne text-navy shadow-md"
-                  : "text-white hover:text-champagne"
-              }`}
-            >
-              💼 Free vs Paid Client Model
+              Key Capabilities & Privacy
             </button>
           </div>
         </div>
 
-        {/* =====================================================================
-            TAB 1: UNIFIED AI RECEPTIONIST (AARADHYA <-> VIVAAN)
-           ===================================================================== */}
+        {/* TAB 1: LIVE AI RECEPTIONIST */}
         {activeMainTab === "concierge" && (
-          <div className="bg-ivory rounded-3xl shadow-2xl border-2 border-champagne/70 overflow-hidden flex flex-col h-[74vh]">
-            {/* Top Bar inside Chat */}
-            <div className="bg-gradient-to-r from-navy via-charcoal to-navy px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-champagne/30">
+          <div className="bg-ivory rounded-3xl shadow-2xl border-2 border-champagne/70 overflow-hidden flex flex-col h-[72vh] sm:h-[74vh]">
+            <div className="bg-gradient-to-r from-navy via-charcoal to-navy px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-champagne/30">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-champagne/20 border border-champagne flex items-center justify-center">
-                  <Bot className="text-champagne" size={24} />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-champagne/20 border border-champagne flex items-center justify-center shrink-0">
+                  <Bot className="text-champagne" size={22} />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-extrabold text-white">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm sm:text-base font-extrabold text-white">
                       {aiMode === "hotel"
                         ? "Aaradhya — Hotel AI Receptionist"
                         : "Vivaan — Restaurant AI Concierge"}
                     </h2>
-                    <span className="text-[10px] bg-success/25 text-champagne border border-champagne/40 px-2.5 py-0.5 rounded-full font-bold">
-                      Active Slot: {lastKeyUsed}
+                    <span className="text-[10px] bg-success/30 text-champagne border border-champagne/40 px-2.5 py-0.5 rounded-full font-bold">
+                      ● Online 24/7
                     </span>
                   </div>
-                  <p className="text-xs text-ivory/70">
-                    4-Key Auto-Rotation • Text Input = Text Reply • Voice Input = Voice + Text Reply
+                  <p className="text-[11px] sm:text-xs text-ivory/75 mt-0.5">
+                    Type for text reply • Tap Mic to speak and receive voice + text reply
                   </p>
                 </div>
               </div>
 
-              {/* Persona Switcher */}
-              <div className="inline-flex bg-white/10 p-1 rounded-xl border border-white/15">
+              <div className="inline-flex bg-white/10 p-1 rounded-xl border border-white/15 self-start sm:self-auto">
                 <button
                   onClick={() => switchPersona("hotel")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     aiMode === "hotel"
                       ? "bg-champagne text-navy"
                       : "text-white hover:text-champagne"
@@ -341,26 +368,26 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
                 </button>
                 <button
                   onClick={() => switchPersona("restaurant")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                     aiMode === "restaurant"
                       ? "bg-champagne text-navy"
                       : "text-white hover:text-champagne"
                   }`}
                 >
-                  <Utensils size={14} /> Restaurant (Vivaan)
+                  <Utensils size={14} /> Dining (Vivaan)
                 </button>
               </div>
             </div>
 
-            {/* Messages Stream */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-ivory to-white">
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-gradient-to-b from-ivory to-white">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
                   className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+                    className={`max-w-[85%] sm:max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
                       msg.sender === "user"
                         ? "bg-navy text-white rounded-br-none"
                         : "bg-white text-charcoal border border-champagne/40 rounded-bl-none"
@@ -373,10 +400,10 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
                         className="w-48 h-36 object-cover rounded-xl mb-2"
                       />
                     )}
-                    <div className="whitespace-pre-line">{msg.content}</div>
+                    <div className="whitespace-pre-line break-words">{msg.content}</div>
                     {msg.sender === "ai" && msg.spoken && (
                       <div className="mt-2 flex items-center gap-1 text-[11px] text-royal font-bold">
-                        <Volume2 size={13} /> Spoken via Voice Response
+                        <Volume2 size={13} /> Voice Response Played
                       </div>
                     )}
                   </div>
@@ -386,15 +413,17 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
                 <div className="flex justify-start">
                   <div className="bg-white border border-champagne/40 text-navy px-4 py-3 rounded-2xl text-xs font-semibold flex items-center gap-2">
                     <Sparkles size={14} className="text-champagne animate-spin" />
-                    Processing via 4-Key Fallback Engine...
+                    {aiMode === "hotel"
+                      ? "Aaradhya is checking live room availability..."
+                      : "Vivaan is checking the kitchen menu..."}
                   </div>
                 </div>
               )}
               <div ref={chatEndRef} />
             </div>
 
-            {/* Instant Plugins */}
-            <div className="px-4 py-2.5 bg-ivory border-t border-gray-200 flex items-center gap-2 overflow-x-auto">
+            {/* Quick Action Suggestions */}
+            <div className="px-4 py-2.5 bg-ivory border-t border-gray-200 flex items-center gap-2 overflow-x-auto no-scrollbar">
               {activePlugins.map((p, idx) => (
                 <button
                   key={idx}
@@ -406,13 +435,25 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
               ))}
             </div>
 
+            {attachment && (
+              <div className="px-4 py-2 bg-champagne/15 border-t border-champagne/40 flex items-center justify-between text-xs text-navy font-semibold">
+                <span className="truncate">📎 Attached: {attachment.name}</span>
+                <button
+                  onClick={() => setAttachment(null)}
+                  className="text-red-600 hover:underline ml-3 cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+
             {/* Input Form */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 sendMessageToAI(chatInput, false);
               }}
-              className="p-4 bg-white border-t border-gray-200 flex items-center gap-2.5"
+              className="p-3 sm:p-4 bg-white border-t border-gray-200 flex items-center gap-2"
             >
               <input
                 type="file"
@@ -424,7 +465,8 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="p-3 rounded-xl bg-ivory hover:bg-champagne/20 text-navy border border-gray-200"
+                className="p-2.5 sm:p-3 rounded-xl bg-ivory hover:bg-champagne/20 text-navy border border-gray-200 shrink-0 cursor-pointer"
+                title="Upload Photo"
               >
                 <Paperclip size={18} />
               </button>
@@ -433,18 +475,23 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Type a message or click Mic for Voice-to-Voice interaction..."
-                className="flex-1 px-4 py-3 bg-ivory/70 border border-gray-200 rounded-xl text-sm text-charcoal focus:outline-none focus:border-royal"
+                placeholder={
+                  isListening
+                    ? "Listening... Speak now"
+                    : "Ask about rooms, dining, or tap Mic to speak..."
+                }
+                className="flex-1 min-w-0 px-3.5 py-2.5 sm:py-3 bg-ivory/70 border border-gray-200 rounded-xl text-sm text-charcoal focus:outline-none focus:border-royal"
               />
 
               <button
                 type="button"
                 onClick={toggleVoiceInput}
-                className={`p-3 rounded-xl border transition ${
+                className={`p-2.5 sm:p-3 rounded-xl border transition shrink-0 cursor-pointer ${
                   isListening
                     ? "bg-red-600 text-white border-red-600 animate-pulse"
                     : "bg-ivory text-royal border-gray-200"
                 }`}
+                title="Speak with Voice"
               >
                 {isListening ? <MicOff size={18} /> : <Mic size={18} />}
               </button>
@@ -452,116 +499,48 @@ export default function UnifiedAIReceptionistAndSecurityPage() {
               <button
                 type="submit"
                 disabled={aiTyping}
-                className="px-5 py-3 rounded-xl bg-navy hover:bg-royal text-champagne hover:text-white font-bold text-sm transition flex items-center gap-1.5 cursor-pointer"
+                className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-navy hover:bg-royal text-champagne hover:text-white font-bold text-sm transition flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
-                <Send size={16} /> Send
+                <Send size={16} /> <span className="hidden sm:inline">Send</span>
               </button>
             </form>
           </div>
         )}
 
-        {/* =====================================================================
-            TAB 2: LIVE 20-POINT ENTERPRISE SECURITY AUDIT SCANNER
-           ===================================================================== */}
-        {activeMainTab === "security" && (
-          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-2 border-champagne/70">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-100">
-              <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-success bg-success/10 px-3 py-1 rounded-full">
-                  ● Live Vulnerability Verification
-                </span>
-                <h2 className="text-2xl font-extrabold text-navy mt-2">
-                  20-Point Security Architecture Verification
-                </h2>
-                <p className="text-xs text-charcoal/65 mt-0.5">
-                  All 20 OWASP & SaaS security risks verified across FastAPI, PostgreSQL, and Next.js
-                </p>
-              </div>
-              <div className="bg-navy text-champagne px-5 py-3 rounded-2xl text-right shrink-0">
-                <span className="text-[11px] uppercase block text-ivory/70">Security Rating</span>
-                <span className="text-xl font-extrabold">20 / 20 Passed (A+)</span>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-4 mt-6">
-              {(auditData?.checklist || []).map((item: any) => (
-                <div
-                  key={item.id}
-                  className="p-4 rounded-2xl bg-ivory border border-gray-200 flex items-start gap-3"
-                >
-                  <div className="w-7 h-7 rounded-full bg-success/15 text-success flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
-                    #{item.id}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-extrabold text-navy">{item.risk}</h3>
-                      <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-success text-white flex items-center gap-1 shrink-0">
-                        <CheckCircle2 size={11} /> {item.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-charcoal/75 mt-1 leading-relaxed">
-                      {item.control}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* =====================================================================
-            TAB 3: FREE DEMO VS CLIENT-PAID PRODUCTION HANDOVER MODEL
-           ===================================================================== */}
-        {activeMainTab === "handover" && (
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Free Included Demo Tier */}
-            <div className="bg-white rounded-3xl p-7 shadow-2xl border-2 border-success/50 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="bg-success/15 text-success text-xs font-extrabold px-3 py-1 rounded-full uppercase">
-                  🟢 Included in Live Demo (Built & Active)
-                </span>
-                <ShieldCheck className="text-success" size={24} />
-              </div>
-              <h3 className="text-2xl font-extrabold text-navy">
-                Ready-to-Pitch Hospitality OS
-              </h3>
-              <ul className="space-y-2.5 text-xs text-charcoal/85 font-medium">
-                <li>✅ Luxury Light & Navy/Champagne Responsive UI + Floating Command Dock</li>
-                <li>✅ Hotel Booking Engine (50 Rooms Inventory + Concurrency Lock + Wedding Banquet)</li>
-                <li>✅ Restaurant QR Table Ordering + Half/Full Plate Engine + Running Table Bill</li>
-                <li>✅ Live Kitchen Display System (KDS) with Real-Time Order Status</li>
-                <li>✅ Dual AI Receptionists (Aaradhya & Vivaan) with 4-Key Fallback & Browser Voice/Vision</li>
-                <li>✅ HMAC-SHA256 Verified Test Payment Checkout (20% / 50% / 100% Split)</li>
-                <li>✅ Master Calendar + 1-Click Google Calendar Sync + Simulated WhatsApp Feed</li>
-                <li>✅ Password-Protected Owner Command Center, RBAC Staff Roles & CSV Export</li>
-              </ul>
-            </div>
-
-            {/* Client Advance-Paid Production Upgrades */}
-            <div className="bg-white rounded-3xl p-7 shadow-2xl border-2 border-champagne space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="bg-champagne/25 text-navy text-xs font-extrabold px-3 py-1 rounded-full uppercase">
-                  🔒 Activated After Client Advance Payment
-                </span>
-                <Server className="text-champagne" size={24} />
-              </div>
-              <h3 className="text-2xl font-extrabold text-navy">
-                Client-Paid Production Infrastructure
-              </h3>
-              <p className="text-xs text-charcoal/70">
-                Collect advance setup payment (₹35,000 – ₹60,000 + monthly retainer) before activating these live billing services:
+        {/* TAB 2: BUSINESS CAPABILITIES & GUEST PRIVACY */}
+        {activeMainTab === "highlights" && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-champagne/70">
+            <div className="pb-6 border-b border-gray-100">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-success bg-success/10 px-3 py-1 rounded-full">
+                Built for Busy Hotels & Restaurants
+              </span>
+              <h2 className="text-2xl font-extrabold text-navy mt-2">
+                How AI Concierge Grows Your Bookings & Protects Your Property
+              </h2>
+              <p className="text-xs sm:text-sm text-charcoal/70 mt-1">
+                Designed to handle peak-season rushes, full-house waitlists, and late-night guest requests automatically.
               </p>
-              <ul className="space-y-2.5 text-xs text-charcoal/85 font-medium">
-                <li>💳 <strong>Custom Domain & SSL:</strong> Client&apos;s own `.com` / `.in` domain with Cloudflare WAF</li>
-                <li>💳 <strong>Dedicated Cloud Hosting & Backups:</strong> Paid Render / AWS instance + Managed PostgreSQL with daily automated backups</li>
-                <li>💳 <strong>Official WhatsApp Business API:</strong> Meta / Interakt / Twilio verified green-tick WhatsApp billing</li>
-                <li>💳 <strong>Live Razorpay Merchant Account:</strong> Client&apos;s KYC-verified live merchant keys for real bank settlements</li>
-                <li>💳 <strong>Dedicated High-Quota Gemini / Telephony Voice AI:</strong> Paid LLM token billing & 24/7 phone call line</li>
-              </ul>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+              {HOSPITALITY_HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="p-5 rounded-2xl bg-ivory border border-gray-200 space-y-2.5"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-navy text-champagne flex items-center justify-center">
+                      <Icon size={20} />
+                    </div>
+                    <h3 className="text-sm font-extrabold text-navy">{item.title}</h3>
+                    <p className="text-xs text-charcoal/75 leading-relaxed">{item.desc}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

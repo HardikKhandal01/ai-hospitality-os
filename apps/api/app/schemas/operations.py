@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional, List
 
+
 class CalendarEventResponse(BaseModel):
     id: str
     source_reference: str
@@ -17,6 +18,7 @@ class CalendarEventResponse(BaseModel):
     status: str
     google_calendar_url: str
 
+
 class NotificationLogResponse(BaseModel):
     id: str
     source_reference: str
@@ -29,6 +31,15 @@ class NotificationLogResponse(BaseModel):
     created_at: str
     whatsapp_deeplink: str
 
+
+class WhatsAppSettingsUpdate(BaseModel):
+    customer_whatsapp: str = "917988285951"
+    owner_whatsapp: str = "919829000000"
+
+
 class OperationsSyncResponse(BaseModel):
+    customer_whatsapp: str
+    owner_whatsapp: str
+    google_calendar_connected: bool
     calendar_events: List[CalendarEventResponse]
     notifications: List[NotificationLogResponse]

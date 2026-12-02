@@ -24,7 +24,7 @@ class BookingCreate(BaseModel):
     guest_email: Optional[str] = None
     check_in_date: date
     check_out_date: date
-    rooms_count: int = Field(default=1, ge=1, le=50)
+    rooms_count: int = Field(default=1, ge=1, le=60)
     guests_count: int = Field(default=2, ge=1, le=150)
     purpose: str = "Leisure"
     payment_option: str = "pay_at_hotel"
@@ -55,7 +55,7 @@ class GroupBookingCreate(BaseModel):
     event_type: str = "Wedding & Banquet"
     check_in_date: date
     check_out_date: date
-    rooms_required: int = Field(..., ge=5, le=50)
+    rooms_required: int = Field(..., ge=5, le=60)
     expected_guests: int = Field(..., ge=20, le=500)
     banquet_hall_required: bool = True
     catering_required: bool = True

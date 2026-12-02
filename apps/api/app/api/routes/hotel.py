@@ -19,7 +19,7 @@ from app.schemas.hotel import (
 router = APIRouter()
 
 def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business"):
-    """Auto-creates demo business and 50 rooms across 5 categories if not present"""
+    """Auto-creates demo business and 60 rooms across 5 categories if not present"""
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
         business = db.query(Business).filter(Business.slug == "royal-haven-demo").first()
@@ -43,7 +43,7 @@ def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business")
                 description="Ideal for solo business travelers with ergonomic workspace and high-speed Wi-Fi.",
                 price_per_night=2500.0,
                 capacity=1,
-                total_inventory=10,
+                total_inventory=14,
                 amenities="High-Speed Wi-Fi, AC, Work Desk, Smart TV, 24/7 Room Service"
             ),
             RoomType(
@@ -52,7 +52,7 @@ def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business")
                 description="Spacious king-bed room designed for couples and comfortable city stays.",
                 price_per_night=3800.0,
                 capacity=2,
-                total_inventory=15,
+                total_inventory=18,
                 amenities="King Bed, Wi-Fi, AC, Mini Fridge, Tea/Coffee Maker, Room Service"
             ),
             RoomType(
@@ -61,7 +61,7 @@ def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business")
                 description="Premium Rajasthani inspired interiors with balcony view and luxury bath amenities.",
                 price_per_night=5200.0,
                 capacity=3,
-                total_inventory=12,
+                total_inventory=14,
                 amenities="Balcony View, Breakfast Included, Wi-Fi, AC, Bathtub, Mini Bar"
             ),
             RoomType(
@@ -70,7 +70,7 @@ def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business")
                 description="Interconnected two-bedroom space built for families and group travellers.",
                 price_per_night=7500.0,
                 capacity=4,
-                total_inventory=8,
+                total_inventory=10,
                 amenities="2 King Beds, Living Area, Free Breakfast, Wi-Fi, Smart TV, Bathtub"
             ),
             RoomType(
@@ -79,7 +79,7 @@ def ensure_demo_hotel_inventory(db: Session, business_id: str = "demo-business")
                 description="Ultra-luxury suite for VIP guests, newlyweds, and dignitaries.",
                 price_per_night=11500.0,
                 capacity=4,
-                total_inventory=5,
+                total_inventory=6,
                 amenities="Private Lounge, Butler Service, Jacuzzi, Complimentary Dining, Airport Transfer"
             ),
         ]
