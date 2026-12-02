@@ -12,6 +12,7 @@
 html {
   background-color: var(--color-navy);
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -30,4 +31,35 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 5.5s ease-out forwards;
+}
+
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-soft-float {
+  animation: softFloat 4s ease-in-out infinite;
+}
+
+.jaipur-jaali-bg {
+  background-image: url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C9A96E' stroke-width='0.9' stroke-opacity='0.22'%3E%3Cpath d='M42 4 L78 42 L42 80 L6 42 Z'/%3E%3Cpath d='M42 16 L66 42 L42 68 L18 42 Z'/%3E%3Ccircle cx='42' cy='42' r='10'/%3E%3Cpath d='M42 0 V16 M42 68 V84 M0 42 H18 M66 42 H84'/%3E%3Ccircle cx='42' cy='42' r='3' fill='%23C9A96E' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 84px 84px;
 }
